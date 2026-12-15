@@ -1,0 +1,8 @@
+# Se ejecuta desde la carpeta dbt/: dbt build --profiles-dir .
+aire_madrid:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: target/aire.duckdb
+      threads: 4

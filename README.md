@@ -90,6 +90,21 @@ databricks bundle deploy -p aire
 databricks bundle run historico -p aire
 ```
 
+## dbt
+
+La parte del análisis que hace la serie anual de NO₂, PM10, PM2.5 y ozono también está escrita como proyecto de [dbt](https://www.getdbt.com/) en `dbt/`, con DuckDB como motor. Lee el Parquet del histórico y construye por capas: `stg_lecturas` (una fila por lectura con el nombre del contaminante), `dia_estacion` (media diaria, días con al menos 18 horas), `estacion_ano`, `cohorte_estaciones` (estaciones con datos suficientes todos los años) y `tendencia_anual`.
+
+Lleva 23 tests: claves únicas y no nulas, relación con la tabla de magnitudes, valores en rango, lecturas sin duplicados, cohorte con al menos tres estaciones y serie sin años saltados. Si falla uno, dbt no construye los modelos que dependen de él.
+
+```
+pip install -r requirements-dbt.txt
+cd dbt
+dbt build --profiles-dir .
+python comparar.py        # misma serie que aire.analisis
+```
+
+Sobre los 27 millones de lecturas reales tarda unos 8 segundos y da exactamente las mismas series y las mismas estaciones que el código de Python. La CI lo ejecuta con una muestra sintética (`dbt/muestra.py`) porque los datos no están en el repo. No sustituye al pipeline de Python: es una segunda implementación de esa capa para poder compararlas.
+
 ## Se regenera solo
 
 El análisis, el ajuste por tiempo y el mapa animado no se calculan a mano: la Action horaria mira si el Ayuntamiento ha publicado un CSV nuevo (cada mes) y, solo entonces, ejecuta `python -m aire.regenerar`. Baja el CSV del año en curso, reconstruye el Parquet de 27 millones de lecturas, recalcula todo y publica los JSON. Los ZIP de los años pasados van en la caché de Actions. El resto de las horas esa parte tarda un segundo.
@@ -148,6 +163,7 @@ src/aire/
   regenerar.py   recalcula el análisis cuando hay un CSV nuevo
   evolucion.py   datos del mapa de la portada (media por estación y mes o día)
 databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
+dbt/             proyecto dbt con DuckDB: modelos por capas, 23 tests y comparación con el código Python
 site/            web estática (HTML, CSS y JS sin build): index.html es la portada con el mapa,
                  ahora.html el estado actual y analisis.html el análisis. Tipografía Bricolage Grotesque alojada en fonts/
   analisis/      resultados del análisis histórico en JSON

@@ -1,0 +1,24 @@
+name: aire_madrid
+version: "1.0.0"
+config-version: 2
+profile: aire_madrid
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  min_horas_dia: 18     # un día solo cuenta con al menos 18 horas de datos
+  min_dias_ano: 250     # un año solo cuenta con al menos 250 días válidos
+  min_estaciones: 3     # primer año con al menos 3 estaciones con datos suficientes
+
+models:
+  aire_madrid:
+    staging:
+      +materialized: view
+    intermedio:
+      +materialized: table
+    marts:
+      +materialized: table

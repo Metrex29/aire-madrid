@@ -1,0 +1,15 @@
+id,nombre,unidad
+1,SO2,µg/m³
+6,CO,mg/m³
+7,NO,µg/m³
+8,NO2,µg/m³
+9,PM2.5,µg/m³
+10,PM10,µg/m³
+12,NOx,µg/m³
+14,O3,µg/m³
+20,TOL,µg/m³
+30,BEN,µg/m³
+35,EBE,µg/m³
+42,TCH,mg/m³
+43,CH4,mg/m³
+44,NMHC,mg/m³

@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Parquet del histórico que genera `python -m aire.historico` (una fila por estación, magnitud y hora, solo lecturas validadas).
+    meta:
+      external_location: "read_parquet('{{ env_var('AIRE_PARQUET', '../data/silver/historico.parquet') }}')"
+    tables:
+      - name: historico

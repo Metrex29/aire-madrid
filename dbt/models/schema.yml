@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: stg_lecturas
+    description: Lecturas horarias validadas, con el nombre del contaminante.
+    columns:
+      - name: estacion
+        tests: [not_null]
+      - name: magnitud
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('magnitudes')
+                field: id
+      - name: ts
+        tests: [not_null]
+      - name: valor
+        tests: [not_null]
+
+  - name: dia_estacion
+    description: Media diaria por estación y contaminante, con al menos 18 horas.
+    columns:
+      - name: media
+        tests: [not_null]
+
+  - name: estacion_ano
+    columns:
+      - name: ano
+        tests: [not_null]
+
+  - name: periodo
+    columns:
+      - name: hasta
+        tests: [not_null]
+
+  - name: primer_ano
+    columns:
+      - name: contaminante
+        tests: [unique, not_null]
+      - name: desde
+        tests: [not_null]
+
+  - name: cohorte_estaciones
+    description: Estaciones comparables entre años para cada contaminante.
+    columns:
+      - name: contaminante
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['NO2', 'PM10', 'PM2.5', 'O3']
+
+  - name: tendencia_anual
+    description: Media anual de la cohorte, por contaminante.
+    columns:
+      - name: contaminante
+        tests: [not_null]
+      - name: media
+        tests: [not_null]
+
+seeds:
+  - name: magnitudes
+    columns:
+      - name: id
+        tests: [unique, not_null]
+      - name: nombre
+        tests: [unique, not_null]
