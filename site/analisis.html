@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>25 años de aire en Madrid · análisis de 27 millones de lecturas</title>
+  <meta name="description" content="Qué ha cambiado en el aire de Madrid desde 2001: tendencia de NO2, PM10, PM2.5 y ozono, Madrid Central y el confinamiento, con los datos abiertos del Ayuntamiento.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M6 12h14a3 3 0 1 0-3-3M6 18h18a3 3 0 1 1-3 3M6 24h10' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor cabecera-fila">
+    <div>
+      <h1>25 años de aire en Madrid</h1>
+      <p class="sub" id="sub">Tres preguntas contestadas con los datos horarios del Ayuntamiento.</p>
+    </div>
+    <div class="cabecera-datos">
+      <a class="enlace-repo" href="./">← Estado del aire ahora</a>
+      <a class="enlace-repo" href="https://github.com/Metrex29/aire-madrid">Código en GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="contenedor">
+  <section aria-labelledby="t-anual">
+    <div class="titulo-fila">
+      <h2 id="t-anual">¿Cuánto ha bajado el aire sucio?</h2>
+      <div class="segmentado" id="sel-anual" role="group" aria-label="Contaminante"></div>
+    </div>
+    <div id="kpis-anual" class="kpis"></div>
+    <p class="nota" id="nota-anual" style="margin-top:14px"></p>
+    <div class="grafico" id="g-anual"></div>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-anual-datos"></div></details>
+  </section>
+
+  <section aria-labelledby="t-central">
+    <h2 id="t-central">¿Se nota Madrid Central?</h2>
+    <div id="kpis-central" class="kpis"></div>
+    <p class="nota" id="nota-central" style="margin-top:14px"></p>
+    <div class="grafico" id="g-central"></div>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-central-datos"></div></details>
+  </section>
+
+  <section aria-labelledby="t-covid">
+    <div class="titulo-fila">
+      <h2 id="t-covid">¿Qué pasó con el confinamiento?</h2>
+      <div class="segmentado" id="sel-covid" role="group" aria-label="Contaminante"></div>
+    </div>
+    <div id="kpis-covid" class="kpis"></div>
+    <p class="nota" id="nota-covid" style="margin-top:14px"></p>
+    <div class="grafico" id="g-covid"></div>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-covid-datos"></div></details>
+  </section>
+
+  <section class="panel-pipeline" aria-labelledby="t-como">
+    <h2 id="t-como">Cómo está hecho</h2>
+    <ol class="flujo">
+      <li><b>Carga</b><span>24 ZIP anuales y un CSV del Ayuntamiento, 288 ficheros mensuales. Cada fila es un día y una estación con 24 columnas de horas.</span></li>
+      <li><b>Pasar a una fila por hora</b><span>Salen unos 27 millones de lecturas válidas, que caben en un Parquet de 43 MB.</span></li>
+      <li><b>Comparar lo mismo</b><span>Las estaciones pasaron de 12 a 24 en 2010. Cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año.</span></li>
+      <li><b>Medias</b><span>Un día cuenta con 18 horas válidas. Un año, con 250 días.</span></li>
+    </ol>
+    <h3>Qué no demuestra</h3>
+    <p class="nota">Son medias de pocas estaciones y no corrigen el tiempo atmosférico, que cambia mucho de un año a otro. Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.</p>
+    <p class="nota">Código: <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/historico.py">historico.py</a> (carga) y <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/analisis.py">analisis.py</a> (cálculos).</p>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p>Datos: <a href="https://datos.madrid.es/">Portal de datos abiertos del Ayuntamiento de Madrid</a>, calidad del aire, datos horarios desde 2001.</p>
+    <p>Límites de la UE (media anual): NO₂ 40, PM10 40, PM2.5 25 µg/m³. Guías de la OMS de 2021: NO₂ 10, PM10 15, PM2.5 5 µg/m³.</p>
+  </div>
+</footer>
+<script src="charts.js"></script>
+<script src="analisis.js"></script>
+</body>
+</html>

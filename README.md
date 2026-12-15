@@ -15,6 +15,7 @@ Pipeline de datos que descarga cada hora la calidad del aire de las 24 estacione
 - Los junta en una tabla con una fila por estación, contaminante y hora (Parquet).
 - Calcula último valor, índice de calidad, media diaria, perfil horario y ranking de estaciones.
 - Despliega todo en GitHub Pages con una GitHub Action programada. No hay servidor y no cuesta nada.
+- Analiza los 27 millones de lecturas horarias desde 2001 y responde tres preguntas en [otra página](https://metrex29.github.io/aire-madrid/analisis.html).
 
 ## Arquitectura
 
@@ -33,6 +34,20 @@ flowchart LR
 | Bronze | Lo descargado, sin tocar | `data/bronze/` (no se versiona) |
 | Silver | `lecturas.parquet`: estación, magnitud, hora, valor, fuente | web publicada |
 | Gold | `actual`, `diario`, `perfil_horario`, `ranking`, `calidad` en JSON | web publicada |
+
+## Análisis de 25 años
+
+`python -m aire.historico` baja los 24 ZIP anuales y el CSV del año en curso (288 ficheros mensuales), los pasa a una fila por hora y deja un Parquet de 43 MB con 27 millones de lecturas válidas. `python -m aire.analisis` calcula tres cosas sobre él:
+
+| Pregunta | Resultado |
+|---|---|
+| ¿Cuánto ha bajado el NO₂? | De 54,1 µg/m³ de media en 2001 a 22,8 en 2025 (−58 %), con las 10 estaciones que midieron todos los años |
+| ¿Se nota Madrid Central? | En Plaza del Carmen el NO₂ baja un 16 % en los 12 meses siguientes a la apertura. En el resto de estaciones, un 2 % |
+| ¿Y el confinamiento? | NO₂ un 51 % por debajo de lo normal entre el 15 de marzo y el 30 de abril de 2020. El ozono no baja |
+
+Para comparar años hay que comparar lo mismo. Las estaciones pasaron de 12 a 24 en 2010, así que cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año. Un día cuenta con 18 horas válidas.
+
+Lo que no demuestra: son pocas estaciones, no corrijo el tiempo atmosférico y Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.
 
 ## Decisiones
 
@@ -69,7 +84,7 @@ La primera ejecución baja unos 23 MB de histórico. `python -m aire.run --sin-r
 python -m pytest
 ```
 
-Cubren el paso de formato ancho a una fila por hora, los motivos de rechazo, la deduplicación, la prioridad entre fuentes, la retención, las bandas del índice y los resúmenes gold.
+Cubren el paso de formato ancho a una fila por hora, los motivos de rechazo, la deduplicación, la prioridad entre fuentes, la retención, las bandas del índice, los resúmenes gold y el análisis histórico (cohortes, medias móviles con huecos y el 29 de febrero de 2020).
 
 ## Estructura
 
@@ -79,8 +94,11 @@ src/aire/
   transform.py   ancho a largo, clasificación, silver
   gold.py        resúmenes en JSON
   ica.py         bandas del índice
-  run.py         orquesta todo
+  run.py         orquesta el pipeline horario
+  historico.py   carga del histórico 2001-hoy (a mano)
+  analisis.py    tendencia, Madrid Central y confinamiento
 site/            web estática (HTML, CSS y JS sin build)
+  analisis/      resultados del análisis histórico en JSON
 tests/
 .github/workflows/
   update.yml     cron horario, pipeline y despliegue

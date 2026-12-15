@@ -35,35 +35,46 @@
     }
     const xs = pts.map((p) => p.x);
     const x0 = Math.min(...xs), x1 = Math.max(...xs);
-    const ymaxDatos = Math.max(...pts.map((p) => p.y), cfg.ref ? cfg.ref.valor : 0);
-    const paso = pasoBonito(ymaxDatos * 1.05, 4);
-    const y1 = Math.ceil((ymaxDatos * 1.05) / paso) * paso;
+    const refs = cfg.refs || (cfg.ref ? [cfg.ref] : []);
+    const ymaxDatos = Math.max(...pts.map((p) => p.y), ...refs.map((r) => r.valor));
+    const yminDatos = cfg.yMin != null ? cfg.yMin : 0;
+    const paso = pasoBonito((ymaxDatos - yminDatos) * 1.05, 4);
+    const y0 = Math.floor(yminDatos / paso) * paso;
+    const y1 = Math.ceil((ymaxDatos * 1.02) / paso) * paso;
     const sx = (x) => m.l + ((x - x0) / (x1 - x0 || 1)) * (W - m.l - m.r);
-    const sy = (y) => H - m.b - (y / y1) * (H - m.t - m.b);
+    const sy = (y) => H - m.b - ((y - y0) / (y1 - y0)) * (H - m.t - m.b);
     const fmt = cfg.formatoValor || ((v) => v.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
 
     // rejilla y eje Y
-    for (let v = 0; v <= y1 + 1e-9; v += paso) {
+    for (let v = y0; v <= y1 + 1e-9; v += paso) {
       el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), stroke: css("--rejilla"), "stroke-width": 1 }, svg);
       el("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end" }, svg).textContent = v.toLocaleString("es-ES");
     }
     // eje X
-    const nTicks = cfg.tipoX === "hora" ? 8 : Math.max(3, Math.min(7, Math.floor((W - m.l - m.r) / 90)));
+    const etiquetaX = (x) =>
+      cfg.tipoX === "hora" ? String(x).padStart(2, "0") + "h"
+      : cfg.tipoX === "ano" ? String(x)
+      : cfg.tipoX === "mes" ? new Date(x).toLocaleDateString("es-ES", { month: "short", year: "numeric", timeZone: "UTC" })
+      : new Date(x).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "UTC" });
+    const nTicks = cfg.tipoX === "hora" ? 8 : cfg.tipoX === "ano" ? Math.min(x1 - x0, Math.max(3, Math.floor((W - m.l - m.r) / 70))) : Math.max(3, Math.min(7, Math.floor((W - m.l - m.r) / 90)));
     for (let i = 0; i <= nTicks; i++) {
       let x = x0 + ((x1 - x0) * i) / nTicks;
-      if (cfg.tipoX === "hora") x = Math.round(x);
+      if (cfg.tipoX === "hora" || cfg.tipoX === "ano") x = Math.round(x);
       const t = el("text", { x: sx(x), y: H - 8, "text-anchor": i === 0 ? "start" : i === nTicks ? "end" : "middle" }, svg);
-      t.textContent =
-        cfg.tipoX === "hora"
-          ? String(x).padStart(2, "0") + "h"
-          : new Date(x).toLocaleDateString("es-ES", { day: "numeric", month: "short", timeZone: "UTC" });
+      t.textContent = etiquetaX(x);
     }
 
-    // línea de referencia
-    if (cfg.ref) {
-      el("line", { x1: m.l, x2: W - m.r, y1: sy(cfg.ref.valor), y2: sy(cfg.ref.valor), stroke: css("--texto-2"), "stroke-width": 1, "stroke-dasharray": "4 4" }, svg);
-      el("text", { x: m.l + 6, y: sy(cfg.ref.valor) - 5 }, svg).textContent = cfg.ref.etiqueta;
-    }
+    // líneas de referencia horizontales y marcas verticales de eventos
+    refs.forEach((r) => {
+      el("line", { x1: m.l, x2: W - m.r, y1: sy(r.valor), y2: sy(r.valor), stroke: css("--texto-2"), "stroke-width": 1, "stroke-dasharray": "4 4" }, svg);
+      el("text", { x: m.l + 6, y: sy(r.valor) - 5 }, svg).textContent = r.etiqueta;
+    });
+    (cfg.marcas || []).forEach((mk, i) => {
+      if (mk.x < x0 || mk.x > x1) return;
+      el("line", { x1: sx(mk.x), x2: sx(mk.x), y1: m.t, y2: H - m.b, stroke: css("--texto-2"), "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+      const t = el("text", { x: sx(mk.x) + 5, y: m.t + 11 + (i % 2) * 14 }, svg);
+      t.textContent = mk.etiqueta;
+    });
 
     // series, cortadas donde falta un dato o hay un hueco largo
     const etiquetas = [];
@@ -119,8 +130,9 @@
           filas.push(`<div class="fila"><i style="background:${s.color}"></i>${s.nombre}<span class="v">${fmt(p.y)} ${cfg.unidad || ""}</span></div>`);
         } else puntosHover[i].setAttribute("visibility", "hidden");
       });
-      const cab = cfg.tipoX === "hora"
-        ? `${String(mejor).padStart(2, "0")}:00`
+      const cab = cfg.tipoX === "hora" ? `${String(mejor).padStart(2, "0")}:00`
+        : cfg.tipoX === "ano" ? String(mejor)
+        : cfg.tipoX === "mes" ? new Date(mejor).toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "UTC" })
         : new Date(mejor).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
       tip.innerHTML = `<div class="cab">${cab}</div>${filas.join("") || "Sin dato"}`;
       tip.style.display = "block";
