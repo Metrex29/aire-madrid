@@ -48,8 +48,41 @@ jobs:
             fi
           done
 
+      # El análisis histórico tampoco está en el repo: se recupera el último publicado.
+      # Si la web no lo tiene todavía, se queda el que trae el repo.
+      - name: Recuperar el análisis anterior
+        run: |
+          base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/analisis"
+          for f in resumen anual madrid_central confinamiento ajustado evolucion; do
+            code=$(curl -s -o "/tmp/$f.json" -w "%{http_code}" "$base/$f.json?t=$(date +%s)")
+            if [ "$code" = "200" ]; then
+              mv "/tmp/$f.json" "site/analisis/$f.json"
+            elif [ "$code" != "404" ]; then
+              echo "No se pudo recuperar analisis/$f.json (HTTP $code). Se para para no publicar uno más viejo."; exit 1
+            fi
+          done
+
       - name: Pipeline
         run: python -m aire.run
+
+      # Solo cuando el Ayuntamiento ha publicado un CSV nuevo (una vez al mes)
+      - name: ¿Hay que regenerar el análisis?
+        id: comprobar
+        run: |
+          python -m aire.regenerar --comprobar
+          echo "ano=$(date +%Y)" >> "$GITHUB_OUTPUT"
+
+      - name: Caché de los ZIP anuales
+        if: steps.comprobar.outputs.hace_falta == 'true'
+        uses: actions/cache@v4
+        with:
+          path: data/bronze/historico
+          key: historico-v1-${{ steps.comprobar.outputs.ano }}
+          restore-keys: historico-v1-
+
+      - name: Regenerar el análisis
+        if: steps.comprobar.outputs.hace_falta == 'true'
+        run: python -m aire.regenerar
 
       - uses: actions/upload-pages-artifact@v3
         with:

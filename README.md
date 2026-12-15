@@ -47,7 +47,7 @@ flowchart LR
 
 Además hay un mapa animado (`site/evolucion.html`): los valores de las 24 estaciones se reparten por el mapa como una mancha de humo (interpolación por distancia inversa dibujada en un canvas sobre Leaflet), con vista alternativa de círculos por estación, deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
 
-**Descontando el tiempo.** `python -m aire.ajustado` repite el análisis con una regresión sobre el viento, la lluvia y la temperatura diarios de Madrid (Open-Meteo, CC BY 4.0), el mes y el día de la semana:
+**Descontando el tiempo.** `python -m aire.ajustado` (o `aire.regenerar`) repite el análisis con una regresión sobre el viento, la lluvia y la temperatura diarios de Madrid (Open-Meteo, CC BY 4.0), el mes y el día de la semana:
 
 | Pregunta | Resultado |
 |---|---|
@@ -89,6 +89,12 @@ databricks bundle deploy -p aire
 # subir los CSV de data/bronze/historico/csv al volumen bronce/csv y los JSON de site/analisis a bronce/referencia
 databricks bundle run historico -p aire
 ```
+
+## Se regenera solo
+
+El análisis, el ajuste por tiempo y el mapa animado no se calculan a mano: la Action horaria mira si el Ayuntamiento ha publicado un CSV nuevo (cada mes) y, solo entonces, ejecuta `python -m aire.regenerar`. Baja el CSV del año en curso, reconstruye el Parquet de 27 millones de lecturas, recalcula todo y publica los JSON. Los ZIP de los años pasados van en la caché de Actions. El resto de las horas esa parte tarda un segundo.
+
+Si el recálculo falla o sale peor que lo publicado (menos lecturas, datos que acaban antes, serie vacía), se conserva el análisis anterior, la Action avisa con un warning y el error queda en `estado.json`. Todo se calcula en una carpeta temporal y los ficheros se sustituyen al final.
 
 ## Decisiones
 
@@ -139,6 +145,7 @@ src/aire/
   historico.py   carga del histórico 2001-hoy (a mano)
   analisis.py    tendencia, Madrid Central y confinamiento
   ajustado.py    tendencia y Madrid Central descontando el tiempo
+  regenerar.py   recalcula el análisis cuando hay un CSV nuevo
   evolucion.py   datos del mapa animado (media por estación y mes o día)
 databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
 site/            web estática (HTML, CSS y JS sin build)

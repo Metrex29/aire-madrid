@@ -165,7 +165,7 @@
       ]);
       D = { anual: anualD, central: centralD, covid: covidD, ajustado: await pedir("analisis/ajustado.json", true) };
       (est || []).forEach((e) => { nombres[e.codigo] = e.nombre; });
-      $("#sub").textContent = `${Number(resumen.lecturas).toLocaleString("es-ES")} lecturas horarias de ${resumen.estaciones} estaciones, de ${resumen.desde.slice(0, 4)} a ${resumen.hasta.slice(0, 4)}. Tres preguntas contestadas con ellas.`;
+      $("#sub").textContent = `${Number(resumen.lecturas).toLocaleString("es-ES")} lecturas horarias de ${resumen.estaciones} estaciones, de ${resumen.desde.slice(0, 4)} a ${resumen.hasta.slice(0, 4)}. Tres preguntas contestadas con ellas.${resumen.generado ? ` Calculado el ${new Date(resumen.generado + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, con datos hasta el ${new Date(resumen.hasta + "T00:00:00Z").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.` : ""}`;
     } catch (e) {
       $("#sub").textContent = "No se han podido cargar los datos del análisis.";
       return;
