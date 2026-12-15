@@ -69,6 +69,35 @@
     <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-covid-datos"></div></details>
   </section>
 
+  <section aria-labelledby="t-contexto">
+    <h2 id="t-contexto">Qué medidas había detrás y qué dicen otros</h2>
+    <p class="nota">Esta parte no sale de mis datos: es el contexto con el que se puede leer la bajada. Que unas medidas coincidan en el tiempo con una mejora no demuestra que la causen.</p>
+
+    <h3>Medidas europeas y españolas que coinciden con la mejora</h3>
+    <div class="tabla-scroll"><table class="tabla tabla-compacta tabla-texto">
+      <thead><tr><th>Cuándo</th><th>Qué</th><th>Fuente</th></tr></thead>
+      <tbody>
+        <tr><td>2010</td><td>Empieza a exigirse el límite anual de 40 µg/m³ de NO₂ de la Directiva 2008/50/CE.</td><td><a href="https://www.miteco.gob.es/eu/calidad-y-evaluacion-ambiental/temas/atmosfera-y-calidad-del-aire/normativa-calidad-del-aire/normativa-europea.html">MITECO, normativa europea</a></td></tr>
+        <tr><td>Cada pocos años</td><td>Normas Euro para vehículos nuevos. La Agencia Europea de Medio Ambiente atribuye sobre todo a ellas la bajada de las emisiones de NOx del transporte por carretera.</td><td><a href="https://www.eea.europa.eu/en/analysis/publications/sustainability-of-europes-mobility-systems-2025/air-pollution">AEMA, contaminación del aire y movilidad</a></td></tr>
+        <tr><td>30 nov 2018</td><td>Madrid Central, la zona de bajas emisiones del centro de la ciudad.</td><td>Ayuntamiento de Madrid</td></tr>
+        <tr><td>22 dic 2022</td><td>El Tribunal de Justicia de la UE condena a España (asunto C-125/20) por superar de forma sistemática el límite de NO₂ en Madrid y Barcelona entre 2010 y 2018.</td><td><a href="https://lamarea.com/2022/12/22/justicia-europea-condena-espana-contaminacion-aire-madrid-barcelona">La Marea</a>, <a href="https://sciencemediacentre.es/reaccion-la-sentencia-contra-espana-por-incumplir-la-directiva-de-calidad-del-aire-en-madrid-y">SMC España</a></td></tr>
+        <tr><td>10 dic 2024</td><td>Entra en vigor la Directiva (UE) 2024/2881. Para 2030 el límite anual baja de 40 a 20 µg/m³ en NO₂ y de 25 a 10 en PM2.5.</td><td><a href="https://environment.ec.europa.eu/news/new-pollution-rules-come-effect-cleaner-air-2030-2024-12-10_en">Comisión Europea</a>, <a href="https://oeil.europarl.europa.eu/oeil/en/document-summary?id=1796087">Parlamento Europeo</a></td></tr>
+      </tbody>
+    </table></div>
+    <p class="nota" style="margin-top:10px">Los tres hitos con fecha exacta están marcados en el gráfico de NO₂ de arriba. La bajada es gradual y también coincide con la crisis económica de 2008 y con la renovación del parque de vehículos, así que con estos datos no puedo repartir el mérito entre unas y otras.</p>
+
+    <h3>Qué dicen otros análisis sobre Madrid Central</h3>
+    <p class="nota">Hay un preprint del CIEMAT que analiza el primer año con los datos de Plaza del Carmen, la misma estación que uso yo (<a href="https://arxiv.org/abs/2012.13782">Cárdenas-Montes, arXiv 2012.13782</a>). Informes de organizaciones ecologistas citan reducciones mayores dentro de la zona, del 32 % y del 38 % (<a href="https://www.eldiario.es/madrid/madrid-central-emisiones-europa-contaminacion_1_1359571.amp.html">eldiario.es</a>, <a href="https://es.greenpeace.org/es/wp-content/uploads/sites/3/2019/06/20190626-Evaluaci%C3%B3n-Madrid-central-1.pdf">Greenpeace</a>). Mi cifra es menor, pero compara con el resto de la ciudad y con otra ventana de tiempo, así que no son comparables. Maldita.es resume lo que dice la ciencia, incluido el riesgo de que el tráfico se desplace a las calles de alrededor, que tampoco puedo descartar (<a href="https://maldita.es/malditaciencia/20230813/zonas-bajas-emisiones-contaminacion-estudios/">Maldita.es</a>).</p>
+
+    <h3>Proyectos parecidos</h3>
+    <ul class="lista-simple">
+      <li><b><a href="https://airindex.eea.europa.eu/">Índice europeo de calidad del aire (AEMA)</a>.</b> Índice horario con datos oficiales de los países.</li>
+      <li><b><a href="https://www.breathelondon.org/about">Breathe London</a>.</b> Red de más de 350 sensores baratos por la ciudad, de Imperial College. Mide la calle; yo uso las estaciones oficiales y su historia desde 2001.</li>
+      <li><b><a href="https://atmosphere.copernicus.eu/cams-breath-fresh-air">Copernicus CAMS</a>.</b> Previsiones con modelos numéricos. Mi proyecto solo usa mediciones, sin modelo ni previsión.</li>
+    </ul>
+    <p class="nota">Los pongo como comparación de qué hacen ellos y qué no hago yo, no como fuentes de este análisis.</p>
+  </section>
+
   <section class="panel-pipeline" aria-labelledby="t-como">
     <h2 id="t-como">Cómo está hecho</h2>
     <ol class="flujo">

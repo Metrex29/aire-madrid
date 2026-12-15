@@ -279,3 +279,7 @@ h3 { font-size: 16px; margin: 26px 0 8px; font-weight: 600; letter-spacing: -0.0
   .mandos-pie { margin-top: 12px; }
   .scrub { margin-bottom: 4px; }
 }
+.tabla-texto td, .tabla-texto th { white-space: normal; text-align: left; vertical-align: top; }
+.tabla-texto td:first-child { white-space: nowrap; font-weight: 600; }
+.lista-simple { margin: 0 0 12px; padding-left: 20px; max-width: 80ch; }
+.lista-simple li { margin: 8px 0; }

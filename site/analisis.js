@@ -41,9 +41,12 @@
     const refs = [];
     if (d.limite_ue) refs.push({ valor: d.limite_ue, etiqueta: `Límite UE ${d.limite_ue}` });
     if (d.guia_oms) refs.push({ valor: d.guia_oms, etiqueta: `Guía OMS 2021: ${d.guia_oms}` });
+    if (c === "NO2") refs.push({ valor: 20, etiqueta: "Límite UE desde 2030: 20" });
+    // hitos del contexto que se explican más abajo (solo los que tienen fecha exacta)
+    const marcas = c === "NO2" ? [{ x: 2010, etiqueta: "Límite UE en vigor" }, { x: 2018.9, etiqueta: "Madrid Central" }, { x: 2022.97, etiqueta: "Sentencia TJUE" }] : [];
     lineChart($("#g-anual"), {
       series: [{ nombre: `${NOMBRE[c]}, media anual`, color: css("--serie-1"), puntos: s.map((p) => ({ x: p.ano, y: p.media })) }],
-      tipoX: "ano", unidad: "µg/m³", refs, aria: `Media anual de ${NOMBRE[c]} en Madrid desde ${d.desde}`,
+      tipoX: "ano", unidad: "µg/m³", refs, marcas, aria: `Media anual de ${NOMBRE[c]} en Madrid desde ${d.desde}`,
     });
     tabla($("#t-anual-datos"), ["Año", `${NOMBRE[c]} (µg/m³)`], [...s].reverse().map((p) => [p.ano, n1(p.media)]));
   }
