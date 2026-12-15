@@ -45,6 +45,8 @@ flowchart LR
 | ¿Se nota Madrid Central? | En Plaza del Carmen el NO₂ baja un 16 % en los 12 meses siguientes a la apertura. En el resto de estaciones, un 2 % |
 | ¿Y el confinamiento? | NO₂ un 51 % por debajo de lo normal entre el 15 de marzo y el 30 de abril de 2020. El ozono no baja |
 
+Además hay un mapa animado (`site/evolucion.html`): un círculo por estación, con deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
+
 Para comparar años hay que comparar lo mismo. Las estaciones pasaron de 12 a 24 en 2010, así que cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año. Un día cuenta con 18 horas válidas.
 
 Lo que no demuestra: son pocas estaciones, no corrijo el tiempo atmosférico y Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.
@@ -126,6 +128,7 @@ src/aire/
   run.py         orquesta el pipeline horario
   historico.py   carga del histórico 2001-hoy (a mano)
   analisis.py    tendencia, Madrid Central y confinamiento
+  evolucion.py   datos del mapa animado (media por estación y mes o día)
 databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
 site/            web estática (HTML, CSS y JS sin build)
   analisis/      resultados del análisis histórico en JSON

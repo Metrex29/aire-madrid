@@ -168,3 +168,16 @@ h3 { font-size: 14px; margin: 22px 0 8px; color: var(--texto-2); font-weight: 60
   .panel-pipeline { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* mapa animado */
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; }
+.reproductor { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 12px 0 8px; }
+.btn-play { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--acento); color: #fff; font-size: 16px; cursor: pointer; flex: none; }
+.btn-play:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; }
+.fecha-grande { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; min-width: 200px; }
+.campo-fecha { font-size: 13px; color: var(--texto-2); display: inline-flex; align-items: center; gap: 6px; }
+.campo-fecha input { font: inherit; padding: 5px 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--surface); color: var(--texto); }
+#deslizador { width: 100%; accent-color: var(--acento); }
+.chip.sin-dato { background: var(--bg); box-shadow: inset 0 0 0 1px var(--texto-2); }
+.lista-estaciones .vacio { padding: 14px; color: var(--texto-2); font-size: 14px; }
+@media (max-width: 640px) { .fecha-grande { font-size: 20px; min-width: 0; flex: 1; } }
