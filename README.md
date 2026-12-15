@@ -49,6 +49,35 @@ Para comparar años hay que comparar lo mismo. Las estaciones pasaron de 12 a 24
 
 Lo que no demuestra: son pocas estaciones, no corrijo el tiempo atmosférico y Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.
 
+## Versión en Databricks
+
+El mismo análisis en Databricks Free Edition (Unity Catalog, Delta, PySpark serverless), definido como Asset Bundle en `databricks/`:
+
+![Job en Databricks](docs/databricks-job.png)
+
+| Tarea | Qué hace |
+|---|---|
+| `bronce` | Lee los 288 CSV mensuales del volumen tal como vienen y los guarda en `bronce_horario` |
+| `silver` | Una fila por estación, contaminante y hora (`stack` sobre las 24 columnas). Descarta lo no válido y cuenta los motivos en `silver_calidad`. `silver_lecturas` usa liquid clustering por `(magnitud, ts)` y una restricción `CHECK` |
+| `gold` | Tendencia anual, Madrid Central (ventanas de 12 meses) y confinamiento, en tablas Delta |
+| `validacion` | Compara lo que sale en Spark con los JSON de la versión DuckDB. Si no coinciden, el job falla |
+
+![Tablas en Unity Catalog](docs/databricks-tablas.png)
+
+Las 27 millones de lecturas dan las mismas cifras en los dos motores: el recuento de silver, las medias anuales, Madrid Central y el confinamiento. El job entero tarda minuto y medio en serverless.
+
+Un fallo que salió al validar: en `gold` usaba una vista temporal con el mismo nombre para NO₂ y ozono. Spark Connect resuelve el plan al ejecutarlo, no al crear el DataFrame, y el confinamiento de NO₂ se calculaba contra la base del ozono (−74 % en lugar de −51 %). Ahora hay una vista por contaminante.
+
+Para desplegarlo en otro workspace:
+
+```bash
+cd databricks
+databricks auth login --host <url-del-workspace> --profile aire
+databricks bundle deploy -p aire
+# subir los CSV de data/bronze/historico/csv al volumen bronce/csv y los JSON de site/analisis a bronce/referencia
+databricks bundle run historico -p aire
+```
+
 ## Decisiones
 
 **DuckDB y Parquet.** Todo cabe en un portátil y el SQL es la forma más clara de describir las reglas. No necesito un clúster para unos cientos de miles de filas.
@@ -97,6 +126,7 @@ src/aire/
   run.py         orquesta el pipeline horario
   historico.py   carga del histórico 2001-hoy (a mano)
   analisis.py    tendencia, Madrid Central y confinamiento
+databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
 site/            web estática (HTML, CSS y JS sin build)
   analisis/      resultados del análisis histórico en JSON
 tests/

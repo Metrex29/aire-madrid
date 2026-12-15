@@ -1,0 +1,60 @@
+bundle:
+  name: aire-madrid
+
+variables:
+  catalogo:
+    description: Catálogo de Unity Catalog
+    default: workspace
+  esquema:
+    description: Esquema donde viven las tablas Medallion
+    default: aire_madrid
+
+resources:
+  schemas:
+    aire:
+      catalog_name: ${var.catalogo}
+      name: ${var.esquema}
+      comment: Calidad del aire de Madrid, histórico 2001-hoy. Capas bronce, silver y gold.
+
+  volumes:
+    bronce:
+      catalog_name: ${var.catalogo}
+      schema_name: ${resources.schemas.aire.name}
+      name: bronce
+      comment: CSV mensuales del Ayuntamiento tal como se publican y resultados de referencia de la versión DuckDB.
+
+  jobs:
+    historico:
+      name: aire-madrid-historico
+      description: Bronce, silver y gold del histórico de calidad del aire, y validación contra la versión DuckDB.
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: esquema
+          default: ${var.esquema}
+      tasks:
+        - task_key: bronce
+          notebook_task:
+            notebook_path: ./src/01_bronce.py
+        - task_key: silver
+          depends_on:
+            - task_key: bronce
+          notebook_task:
+            notebook_path: ./src/02_silver.py
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ./src/03_gold.py
+        - task_key: validacion
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ./src/04_validacion.py
+
+# El host y las credenciales salen del perfil del CLI:
+#   databricks bundle deploy -p <perfil>
+targets:
+  free:
+    default: true
