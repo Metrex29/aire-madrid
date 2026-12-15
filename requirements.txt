@@ -1,3 +1,4 @@
 duckdb>=1.1
 tzdata
 pytest>=8
+numpy>=1.26

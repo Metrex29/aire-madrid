@@ -47,9 +47,19 @@ flowchart LR
 
 Además hay un mapa animado (`site/evolucion.html`): los valores de las 24 estaciones se reparten por el mapa como una mancha de humo (interpolación por distancia inversa dibujada en un canvas sobre Leaflet), con vista alternativa de círculos por estación, deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
 
+**Descontando el tiempo.** `python -m aire.ajustado` repite el análisis con una regresión sobre el viento, la lluvia y la temperatura diarios de Madrid (Open-Meteo, CC BY 4.0), el mes y el día de la semana:
+
+| Pregunta | Resultado |
+|---|---|
+| NO₂ 2001-2025 con el tiempo de un año medio | −65 % (sin ajustar, −58 %). 2025 fue peor que la media para dispersar el NO₂ |
+| Madrid Central, ajustado | −17 % en Plaza del Carmen frente al resto, con intervalo de confianza 95 % de −25 % a −9 % |
+| Aperturas falsas (mismo cálculo con fechas en las que no pasó nada) | −5 % y +1 %. El efecto real es 3,7 veces el mayor, pero los intervalos se rozan: indicio claro, no prueba |
+
+El intervalo sale de un remuestreo por bloques de 14 días, porque el NO₂ de un día se parece al del día anterior. No he portado esta parte a Databricks.
+
 Para comparar años hay que comparar lo mismo. Las estaciones pasaron de 12 a 24 en 2010, así que cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año. Un día cuenta con 18 horas válidas.
 
-Lo que no demuestra: son pocas estaciones, no corrijo el tiempo atmosférico y Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.
+Lo que no demuestra: son pocas estaciones y Madrid Central se compara con una sola estación dentro de la zona, suponiendo que sin la medida habría evolucionado como el resto. El tiempo está descontado, pero no los cambios de tráfico, la flota ni los desvíos a calles cercanas. Sirve para ver una diferencia, no para atribuir una causa.
 
 ## Versión en Databricks
 
@@ -128,6 +138,7 @@ src/aire/
   run.py         orquesta el pipeline horario
   historico.py   carga del histórico 2001-hoy (a mano)
   analisis.py    tendencia, Madrid Central y confinamiento
+  ajustado.py    tendencia y Madrid Central descontando el tiempo
   evolucion.py   datos del mapa animado (media por estación y mes o día)
 databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
 site/            web estática (HTML, CSS y JS sin build)

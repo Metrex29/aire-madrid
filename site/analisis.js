@@ -90,7 +90,71 @@
     tabla($("#t-covid-datos"), ["Día", "2020", "2017-2019", "Cambio"], [...s].reverse().map((p) => [p.dia, n1(p.valor), n1(p.base), pct(p.cambio)]));
   }
 
-  const dibujar = () => { anual(); central(); covid(); };
+  function tiempo() {
+    const A = D.ajustado;
+    if (!A) { $("#t-tiempo").closest("section").hidden = true; return; }
+    const t = A.tendencia, v = A.madrid_central.ventanas, real = v.find((x) => x.tipo === "real"), falsas = v.filter((x) => x.tipo === "placebo");
+    const ic = (x) => `IC 95 %: de ${pct(x.ic[0])} a ${pct(x.ic[1])}`;
+    $("#kpis-tiempo").innerHTML =
+      kpi(`NO₂ de ${t.desde} a ${t.hasta}, tal cual`, pct(t.cambio_bruto), "con los datos medidos") +
+      kpi("Con el tiempo de un año medio", pct(t.cambio_ajustado), "descontando viento, lluvia y temperatura") +
+      kpi("Madrid Central, ajustado", pct(real.ajustado), ic(real));
+    const u = t.serie[t.serie.length - 1];
+    $("#nota-tiempo").textContent =
+      (u.ajustada < u.bruta
+        ? `La caída sale todavía mayor: ${t.hasta} fue más difícil de ventilar que un año normal, y el NO₂ medido (${n1(u.bruta)}) queda por encima de lo que habría con el tiempo medio (${n1(u.ajustada)}). `
+        : `La caída sale algo menor: ${t.hasta} ayudó a dispersar el NO₂ más que un año normal. `) +
+      `El modelo, con el año incluido, explica el ${Math.round(t.r2_modelo * 100)} % de la variación diaria del NO₂ de la cohorte.`;
+    lineChart($("#g-tiempo"), {
+      series: [
+        { nombre: "Medida", color: css("--serie-2"), puntos: t.serie.map((p) => ({ x: p.ano, y: p.bruta })) },
+        { nombre: "Con el tiempo medio", color: css("--serie-1"), puntos: t.serie.map((p) => ({ x: p.ano, y: p.ajustada })) },
+      ],
+      tipoX: "ano", unidad: "µg/m³", etiquetasFinales: true, refs: [{ valor: 40, etiqueta: "Límite UE 40" }],
+      aria: "NO2 anual medido y con el tiempo atmosférico de un año medio",
+    });
+    bosque($("#g-bosque"), v);
+    const ruido = falsas.filter((x) => x.ic[1] < 0 || x.ic[0] > 0);
+    $("#nota-bosque").textContent =
+      `Cambio de Plaza del Carmen frente a las otras ${A.madrid_central.control} estaciones de la cohorte, 12 meses después frente a 12 meses antes. ` +
+      "Las dos aperturas falsas son el mismo cálculo con fechas en las que no pasó nada: dan una idea del ruido. " +
+      (ruido.length ? `En ${ruido.map((x) => x.nombre.slice(-4)).join(" y ")} el intervalo no incluye el cero, así que parte de lo que se ve en Plaza del Carmen ya era una deriva anterior a la medida. ` : "") +
+      (() => {
+        const fuerte = falsas.reduce((m, x) => (x.ajustado < m.ajustado ? x : m));
+        const veces = n1(real.ajustado / fuerte.ajustado);
+        const solapa = falsas.some((x) => x.ic[0] <= real.ic[1]);
+        return `El efecto estimado de Madrid Central (${pct(real.ajustado)}) es ${veces} veces el de la apertura falsa más fuerte (${pct(fuerte.ajustado)})` +
+          (solapa ? ", pero los intervalos se rozan: es un indicio claro, no una prueba." : " y su intervalo no se solapa con ninguno de los falsos.");
+      })();
+    tabla($("#t-tiempo-datos"), ["Comparación", "Antes", "Después", "Sin ajustar", "Ajustado", "IC 95 % ajustado"],
+      v.map((x) => [x.nombre, x.antes, x.despues, pct(x.bruto), pct(x.ajustado), `${pct(x.ic[0])} a ${pct(x.ic[1])}`]));
+  }
+
+  // intervalos de confianza en horizontal: punto, barra y línea del cero
+  function bosque(host, ventanas) {
+    host.querySelectorAll("svg").forEach((n) => n.remove());
+    const NS = "http://www.w3.org/2000/svg";
+    const W = Math.max(host.clientWidth - 16, 300), fila = 46, m = { t: 14, b: 30, l: Math.min(190, W * 0.34), r: 16 };
+    const H = m.t + m.b + fila * ventanas.length;
+    const lo = Math.min(-30, ...ventanas.map((x) => x.ic[0])) - 2, hi = Math.max(12, ...ventanas.map((x) => x.ic[1])) + 2;
+    const X = (v) => m.l + ((v - lo) / (hi - lo)) * (W - m.l - m.r);
+    const el = (tag, a, p) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); p.appendChild(n); return n; };
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Efecto estimado en Plaza del Carmen con intervalo de confianza, dos aperturas falsas y Madrid Central" }, host);
+    for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10) {
+      el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? css("--texto-2") : css("--rejilla"), "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+      el("text", { x: X(v), y: H - 10, "text-anchor": "middle" }, svg).textContent = `${v} %`;
+    }
+    ventanas.forEach((x, i) => {
+      const y = m.t + fila * i + fila / 2, color = x.tipo === "real" ? css("--serie-1") : css("--texto-2");
+      el("text", { x: m.l - 10, y: y + 4, "text-anchor": "end", class: x.tipo === "real" ? "etiqueta-serie" : "" }, svg).textContent = x.nombre;
+      el("line", { x1: X(x.ic[0]), x2: X(x.ic[1]), y1: y, y2: y, stroke: color, "stroke-width": 2 }, svg);
+      [x.ic[0], x.ic[1]].forEach((e) => el("line", { x1: X(e), x2: X(e), y1: y - 5, y2: y + 5, stroke: color, "stroke-width": 2 }, svg));
+      el("circle", { cx: X(x.ajustado), cy: y, r: 6, fill: color, stroke: css("--surface"), "stroke-width": 2 }, svg);
+      el("text", { x: X(x.ajustado), y: y - 12, "text-anchor": "middle" }, svg).textContent = pct(x.ajustado);
+    });
+  }
+
+  const dibujar = () => { anual(); central(); tiempo(); covid(); };
 
   async function iniciar() {
     const pedir = (u, opcional) => fetch(u, { cache: "no-cache" }).then((r) => { if (!r.ok) { if (opcional) return null; throw new Error(u); } return r.json(); });
@@ -99,7 +163,7 @@
         pedir("analisis/resumen.json"), pedir("analisis/anual.json"), pedir("analisis/madrid_central.json"),
         pedir("analisis/confinamiento.json"), pedir("data/estaciones.json", true),
       ]);
-      D = { anual: anualD, central: centralD, covid: covidD };
+      D = { anual: anualD, central: centralD, covid: covidD, ajustado: await pedir("analisis/ajustado.json", true) };
       (est || []).forEach((e) => { nombres[e.codigo] = e.nombre; });
       $("#sub").textContent = `${Number(resumen.lecturas).toLocaleString("es-ES")} lecturas horarias de ${resumen.estaciones} estaciones, de ${resumen.desde.slice(0, 4)} a ${resumen.hasta.slice(0, 4)}. Tres preguntas contestadas con ellas.`;
     } catch (e) {

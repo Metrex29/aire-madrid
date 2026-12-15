@@ -43,6 +43,18 @@
     <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-central-datos"></div></details>
   </section>
 
+  <section aria-labelledby="t-tiempo">
+    <h2 id="t-tiempo">¿Y si descontamos el tiempo atmosférico?</h2>
+    <p class="nota">El NO₂ se acumula con poco viento y sin lluvia, y eso cambia de un año a otro. Aquí se ajusta una regresión con el viento, la lluvia y la temperatura diarias de Madrid (Open-Meteo), el mes y el día de la semana, y se repite el análisis con el tiempo de un año medio.</p>
+    <div id="kpis-tiempo" class="kpis"></div>
+    <p class="nota" id="nota-tiempo" style="margin-top:14px"></p>
+    <div class="grafico" id="g-tiempo"></div>
+    <h3>Madrid Central, con intervalo de confianza</h3>
+    <div class="grafico" id="g-bosque"></div>
+    <p class="nota" id="nota-bosque" style="margin-top:10px"></p>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-tiempo-datos"></div></details>
+  </section>
+
   <section aria-labelledby="t-covid">
     <div class="titulo-fila">
       <h2 id="t-covid">¿Qué pasó con el confinamiento?</h2>
@@ -61,16 +73,17 @@
       <li><b>Pasar a una fila por hora</b><span>Salen unos 27 millones de lecturas válidas, que caben en un Parquet de 43 MB.</span></li>
       <li><b>Comparar lo mismo</b><span>Las estaciones pasaron de 12 a 24 en 2010. Cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año.</span></li>
       <li><b>Medias</b><span>Un día cuenta con 18 horas válidas. Un año, con 250 días.</span></li>
+      <li><b>Tiempo</b><span>Regresión sobre viento, lluvia y temperatura diarios para quitar el efecto del tiempo, con intervalos de confianza por bloques de 14 días.</span></li>
     </ol>
     <h3>Qué no demuestra</h3>
-    <p class="nota">Son medias de pocas estaciones y no corrigen el tiempo atmosférico, que cambia mucho de un año a otro. Madrid Central se compara con una sola estación dentro de la zona. Sirve para ver una diferencia, no para atribuir una causa.</p>
+    <p class="nota">Son medias de pocas estaciones. Madrid Central se compara con una sola estación dentro de la zona, y se supone que, sin la medida, Plaza del Carmen habría evolucionado como el resto. Ajustar por el tiempo quita una fuente de ruido, pero no otras: cambios de tráfico por obras, la flota de vehículos o desvíos hacia las calles de alrededor. Sirve para ver una diferencia, no para atribuir una causa.</p>
     <p class="nota">Código: <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/historico.py">historico.py</a> (carga) y <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/analisis.py">analisis.py</a> (cálculos).</p>
   </section>
 </main>
 
 <footer class="pie">
   <div class="contenedor">
-    <p>Datos: <a href="https://datos.madrid.es/">Portal de datos abiertos del Ayuntamiento de Madrid</a>, calidad del aire, datos horarios desde 2001.</p>
+    <p>Datos: <a href="https://datos.madrid.es/">Portal de datos abiertos del Ayuntamiento de Madrid</a>, calidad del aire, datos horarios desde 2001. Tiempo: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
     <p>Límites de la UE (media anual): NO₂ 40, PM10 40, PM2.5 25 µg/m³. Guías de la OMS de 2021: NO₂ 10, PM10 15, PM2.5 5 µg/m³.</p>
   </div>
 </footer>
