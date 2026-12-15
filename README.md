@@ -7,7 +7,7 @@ Pipeline de datos que descarga cada hora la calidad del aire de las 24 estacione
 
 **Web:** https://metrex29.github.io/aire-madrid/
 
-![Portada: el mapa animado en enero de 2005](docs/captura.png)
+![El mapa animado, de 2001 a hoy](docs/humo.gif)
 
 ## Qué hace
 
