@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>El aire de Madrid ahora · estación por estación</title>
+  <meta name="description" content="Calidad del aire en Madrid con los datos abiertos del Ayuntamiento. Pipeline de datos que se actualiza cada hora: bronze, silver y gold con DuckDB y GitHub Actions.">
+  <meta property="og:title" content="Aire de Madrid">
+  <meta property="og:description" content="Calidad del aire en Madrid, estación por estación, y el estado del pipeline que la alimenta.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M6 12h14a3 3 0 1 0-3-3M6 18h18a3 3 0 1 1-3 3M6 24h10' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor cabecera-fila">
+    <div>
+      <h1>El aire ahora mismo</h1>
+      <p class="sub">Calidad del aire estación por estación, con los datos abiertos del Ayuntamiento, y el estado del pipeline que la alimenta.</p>
+    </div>
+    <div class="cabecera-datos">
+      <span id="frescura" class="pildora" role="status">Cargando…</span>
+      <nav class="nav" aria-label="Secciones">
+        <a href="./">Mapa animado</a>
+        <a href="ahora.html" aria-current="page">Ahora</a>
+        <a href="analisis.html">Análisis</a>
+        <a href="https://github.com/Metrex29/aire-madrid">Código</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="contenedor">
+  <section aria-labelledby="t-ahora">
+    <h2 id="t-ahora">Ahora en la ciudad</h2>
+    <p class="nota" id="nota-ahora"></p>
+    <div id="kpis" class="kpis"></div>
+  </section>
+
+  <section aria-labelledby="t-mapa">
+    <div class="titulo-fila">
+      <h2 id="t-mapa">Mapa de estaciones</h2>
+      <div class="segmentado" id="sel-mapa" role="group" aria-label="Qué colorear en el mapa"></div>
+    </div>
+    <div class="mapa-grid">
+      <div id="mapa" aria-label="Mapa de las estaciones de medición de Madrid"></div>
+      <div>
+        <ul id="lista-estaciones" class="lista-estaciones"></ul>
+      </div>
+    </div>
+    <div id="leyenda-bandas" class="leyenda-bandas"></div>
+  </section>
+
+  <section aria-labelledby="t-diario">
+    <div class="titulo-fila">
+      <h2 id="t-diario">Evolución diaria</h2>
+      <div class="segmentado" id="sel-diario" role="group" aria-label="Contaminante del gráfico diario"></div>
+    </div>
+    <p class="nota">Media de todas las estaciones que miden el contaminante. Un día solo cuenta si tiene al menos 18 horas válidas.</p>
+    <div class="grafico" id="g-diario"></div>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-diario-datos"></div></details>
+  </section>
+
+  <section aria-labelledby="t-perfil">
+    <div class="titulo-fila">
+      <h2 id="t-perfil">Un día típico</h2>
+      <div class="segmentado" id="sel-perfil" role="group" aria-label="Contaminante del perfil horario"></div>
+    </div>
+    <p class="nota" id="nota-perfil"></p>
+    <div class="grafico" id="g-perfil"></div>
+    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-perfil-datos"></div></details>
+  </section>
+
+  <section aria-labelledby="t-ranking">
+    <h2 id="t-ranking">Ranking de estaciones · últimos 30 días</h2>
+    <p class="nota">Guías diarias de la OMS (2021): NO₂ 25 µg/m³ y PM2.5 15 µg/m³. El límite legal horario del NO₂ es 200 µg/m³.</p>
+    <div class="tabla-scroll"><table id="ranking" class="tabla"></table></div>
+  </section>
+
+  <section aria-labelledby="t-calidad" class="panel-pipeline">
+    <h2 id="t-calidad">Estado del pipeline</h2>
+    <p class="nota">Esta parte no es decoración: es lo que mira el pipeline de sí mismo en cada ejecución.</p>
+    <div id="calidad-kpis" class="kpis kpis-calidad"></div>
+    <div class="dos-col">
+      <div>
+        <h3>Lecturas rechazadas en la última carga</h3>
+        <div id="rechazos"></div>
+        <h3>Dónde se concentran</h3>
+        <div class="tabla-scroll"><table id="mayores-rechazos" class="tabla tabla-compacta"></table></div>
+      </div>
+      <div>
+        <h3>Retraso de la fuente en cada ejecución</h3>
+        <div class="grafico" id="g-historial"></div>
+        <h3>Días sin ninguna lectura</h3>
+        <div id="huecos"></div>
+      </div>
+    </div>
+    <h3>Cómo llegan los datos</h3>
+    <ol class="flujo">
+      <li><b>Bronze</b><span>API de tiempo real y CSV validado del Ayuntamiento, tal como llegan.</span></li>
+      <li><b>Silver</b><span>Una fila por estación, contaminante y hora. Solo lecturas válidas, sin duplicados.</span></li>
+      <li><b>Gold</b><span>Resúmenes en JSON: último valor, media diaria, perfil horario y ranking.</span></li>
+      <li><b>Web</b><span>Esta página, desplegada en GitHub Pages por una Action cada hora.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <p>Datos: <a href="https://datos.madrid.es/">Portal de datos abiertos del Ayuntamiento de Madrid</a> (calidad del aire, tiempo real y datos horarios). Mapa: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+    <p>El índice usa las bandas de la <a href="https://airindex.eea.europa.eu/AQI/index.html">Agencia Europea de Medio Ambiente</a> aplicadas a valores horarios, con el peor contaminante de cada estación. Es una versión simplificada, no el índice oficial.</p>
+    <p><a href="data/lecturas.parquet" download>Descargar la capa silver (Parquet)</a> · <a href="https://github.com/Metrex29/aire-madrid">Repositorio</a></p>
+  </div>
+</footer>
+
+<noscript><p class="contenedor">Esta página necesita JavaScript para dibujar el mapa y los gráficos.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -3,11 +3,11 @@
 [![Actualizar datos y desplegar](https://github.com/Metrex29/aire-madrid/actions/workflows/update.yml/badge.svg)](https://github.com/Metrex29/aire-madrid/actions/workflows/update.yml)
 [![CI](https://github.com/Metrex29/aire-madrid/actions/workflows/ci.yml/badge.svg)](https://github.com/Metrex29/aire-madrid/actions/workflows/ci.yml)
 
-Pipeline de datos que descarga cada hora la calidad del aire de las 24 estaciones de Madrid, la limpia y la publica en una web con mapa, gráficos y el estado del propio pipeline.
+Pipeline de datos que descarga cada hora la calidad del aire de las 24 estaciones de Madrid, la limpia y la publica en una web. La portada es un mapa animado de 25 años de aire; el resto muestra el estado actual, el análisis y el estado del propio pipeline.
 
 **Web:** https://metrex29.github.io/aire-madrid/
 
-![Captura de la web](docs/captura.png)
+![Portada: el mapa animado en enero de 2005](docs/captura.png)
 
 ## Qué hace
 
@@ -45,7 +45,7 @@ flowchart LR
 | ¿Se nota Madrid Central? | En Plaza del Carmen el NO₂ baja un 16 % en los 12 meses siguientes a la apertura. En el resto de estaciones, un 2 % |
 | ¿Y el confinamiento? | NO₂ un 51 % por debajo de lo normal entre el 15 de marzo y el 30 de abril de 2020. El ozono no baja |
 
-Además hay un mapa animado (`site/evolucion.html`): los valores de las 24 estaciones se reparten por el mapa como una mancha de humo (interpolación por distancia inversa dibujada en un canvas sobre Leaflet), con vista alternativa de círculos por estación, deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
+La portada (`site/index.html`) es un mapa animado que arranca solo en 2001 y avanza hasta hoy: los valores de las 24 estaciones se reparten por el mapa como una mancha de humo (interpolación por distancia inversa dibujada en un canvas sobre Leaflet), con vista alternativa de círculos por estación, deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
 
 **Descontando el tiempo.** `python -m aire.ajustado` (o `aire.regenerar`) repite el análisis con una regresión sobre el viento, la lluvia y la temperatura diarios de Madrid (Open-Meteo, CC BY 4.0), el mes y el día de la semana:
 
@@ -146,9 +146,10 @@ src/aire/
   analisis.py    tendencia, Madrid Central y confinamiento
   ajustado.py    tendencia y Madrid Central descontando el tiempo
   regenerar.py   recalcula el análisis cuando hay un CSV nuevo
-  evolucion.py   datos del mapa animado (media por estación y mes o día)
+  evolucion.py   datos del mapa de la portada (media por estación y mes o día)
 databricks/      versión Spark: bundle y notebooks bronce, silver, gold y validación
-site/            web estática (HTML, CSS y JS sin build)
+site/            web estática (HTML, CSS y JS sin build): index.html es la portada con el mapa,
+                 ahora.html el estado actual y analisis.html el análisis. Tipografía Bricolage Grotesque alojada en fonts/
   analisis/      resultados del análisis histórico en JSON
 tests/
 .github/workflows/

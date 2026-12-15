@@ -1,3 +1,13 @@
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url(fonts/bricolage-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url(fonts/bricolage-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 :root {
   color-scheme: light;
   --bg: #f6f7f9;
@@ -39,7 +49,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--texto);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 15px/1.5 "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-optical-sizing: auto;
 }
 a { color: var(--acento); }
 .contenedor { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
@@ -47,19 +58,22 @@ a { color: var(--acento); }
 /* Cabecera */
 .cabecera { background: var(--surface); border-bottom: 1px solid var(--borde); padding: 22px 0 18px; }
 .cabecera-fila { display: flex; gap: 24px; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; }
-h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+h1 { margin: 0 0 4px; font-size: 34px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
 .sub { margin: 0; color: var(--texto-2); max-width: 56ch; }
 .cabecera-datos { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .pildora { display: inline-block; padding: 4px 12px; border: 1px solid var(--borde); border-radius: 999px; font-size: 13px; background: var(--bg); }
 .pildora.ok::before, .pildora.aviso::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
 .pildora.ok::before { background: var(--ok); }
 .pildora.aviso::before { background: var(--aviso); }
-.enlace-repo { font-size: 13px; }
+.nav { display: flex; gap: 22px; font-size: 14px; flex-wrap: wrap; }
+.nav a { color: var(--texto); text-decoration: none; opacity: .7; padding: 4px 0; border-bottom: 1.5px solid transparent; }
+.nav a:hover { opacity: 1; }
+.nav a[aria-current] { opacity: 1; border-bottom-color: currentColor; }
 
 /* Secciones */
 section { margin: 36px 0; }
-h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
-h3 { font-size: 14px; margin: 22px 0 8px; color: var(--texto-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+h2 { font-size: 22px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.02em; }
+h3 { font-size: 16px; margin: 26px 0 8px; font-weight: 600; letter-spacing: -0.01em; }
 .nota { margin: 0 0 14px; color: var(--texto-2); font-size: 13.5px; max-width: 80ch; }
 .titulo-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .titulo-fila h2 { margin: 0; }
@@ -111,7 +125,7 @@ h3 { font-size: 14px; margin: 22px 0 8px; color: var(--texto-2); font-weight: 60
 /* Gráficos */
 .grafico { position: relative; background: var(--surface); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 8px 4px; }
 .grafico svg { display: block; width: 100%; overflow: visible; }
-.grafico text { font: 12px system-ui, sans-serif; fill: var(--texto-2); }
+.grafico text { font: 12px "Bricolage Grotesque", system-ui, sans-serif; fill: var(--texto-2); }
 .grafico .etiqueta-serie { fill: var(--texto); font-weight: 600; }
 .tooltip {
   position: absolute; pointer-events: none; background: var(--surface); color: var(--texto);
@@ -183,3 +197,85 @@ h3 { font-size: 14px; margin: 22px 0 8px; color: var(--texto-2); font-weight: 60
 @media (max-width: 640px) { .fecha-grande { font-size: 20px; min-width: 0; flex: 1; } }
 .humo { position: absolute; left: 0; top: 0; filter: blur(7px); pointer-events: none; }
 .marca-punto { width: 14px; height: 14px; border-width: 2px; }
+
+/* ---------- portada: el mapa animado ocupa toda la primera pantalla ---------- */
+.portada {
+  color-scheme: dark;
+  --bg: #0b1015; --surface: #121920; --borde: #26303a; --texto: #eaeff4; --texto-2: #98a5b2; --rejilla: #232c35;
+  --acento: #5aa2f2; --serie-1: #6cb0f7; --serie-2: #f47230;
+  --mapa-filtro: invert(1) hue-rotate(180deg) brightness(.72) contrast(.9) saturate(.45);
+  background: var(--bg); color: var(--texto);
+}
+.hero { margin: 0; position: relative; isolation: isolate; height: 100vh; height: 100svh; min-height: 580px; overflow: hidden;
+  display: grid; grid-template-rows: auto 1fr auto; padding: 0 clamp(16px, 3vw, 40px); }
+.hero #mapa { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; z-index: 0; background: var(--bg); }
+.velo { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(11,16,21,.82) 0, rgba(11,16,21,0) 24%, rgba(11,16,21,0) 42%, rgba(11,16,21,.94) 100%); }
+.hero-barra, .hero-fecha, .hero-mandos { position: relative; z-index: 2; pointer-events: none; }
+.hero-barra a, .hero-mandos button, .hero-mandos input, .hero-mandos label, .hero-mandos .scrub { pointer-events: auto; }
+.hero-barra { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: 20px; }
+.hero-titulo h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; }
+.hero-titulo p { margin: 2px 0 0; font-size: 14px; color: var(--texto-2); }
+.hero-fecha { align-self: end; padding-bottom: 6px; }
+.ano { font-size: clamp(76px, 16vw, 210px); font-weight: 200; line-height: .84; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 40px rgba(0,0,0,.45); }
+.mes { margin: 10px 0 0 .06em; font-size: clamp(22px, 3.2vw, 42px); font-weight: 600; letter-spacing: -0.025em; }
+.frase { margin: 8px 0 0; max-width: 46ch; font-size: 15px; color: var(--texto); opacity: .9; min-height: 1.5em; }
+.hero-mandos { padding-bottom: 16px; }
+.mandos-fila { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.portada .btn-play { width: 46px; height: 46px; margin-right: 10px; background: #fff; color: #0b1015; font-size: 15px; }
+.portada .btn-play:hover { background: #dbe6f1; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--texto-2); font: inherit; font-size: 14px; padding: 10px 10px 8px; cursor: pointer; }
+.tabs button:hover { color: var(--texto); }
+.tabs button[aria-pressed="true"] { color: var(--texto); border-bottom-color: var(--texto); }
+.tabs button:focus-visible { outline: 2px solid var(--texto); outline-offset: -2px; }
+.tabs.aparte { margin-left: 10px; padding-left: 14px; border-left: 1px solid var(--borde); }
+.scrub { position: relative; height: 92px; margin-top: 4px; }
+.grafico-scrub { position: absolute; inset: 0; }
+.grafico-scrub svg { display: block; }
+.grafico-scrub text { font: 12px "Bricolage Grotesque", system-ui, sans-serif; fill: var(--texto-2); }
+.scrub input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; background: transparent; }
+.scrub input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 92px; }
+.scrub input[type="range"]::-moz-range-thumb { width: 2px; height: 92px; border: 0; }
+.scrub:focus-within { outline: 2px solid var(--texto); outline-offset: 3px; border-radius: 4px; }
+.mandos-pie { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; }
+.mandos-pie .leyenda-bandas { margin: 0; font-size: 12.5px; }
+.mandos-pie .campo-fecha input { padding: 3px 6px; font-size: 13px; color-scheme: dark; }
+.portada .leaflet-top.leaflet-right { margin-top: 64px; }
+.portada .leaflet-bar a { background: rgba(18,25,32,.85); color: var(--texto); border-color: var(--borde); }
+.portada .leaflet-control-attribution { background: rgba(11,16,21,.6); color: var(--texto-2); font-size: 11px; }
+.portada .leaflet-control-attribution a { color: var(--texto-2); }
+.portada .leaflet-bottom.leaflet-right { margin-bottom: 0; }
+.portada .leaflet-popup-content-wrapper, .portada .leaflet-popup-tip { background: var(--surface); color: var(--texto); }
+.portada .popup .hora { color: var(--texto-2); }
+
+.lectura { max-width: 64ch; margin: 0 auto; padding: 88px 20px 24px; }
+.lectura h2 { font-size: clamp(26px, 4vw, 34px); margin-bottom: 18px; }
+.lectura p { font-size: 17px; line-height: 1.65; margin: 0 0 16px; }
+.salidas { list-style: none; margin: 44px 0 0; padding: 0; border-top: 1px solid var(--borde); }
+.salidas li { display: grid; gap: 2px; padding: 18px 0; border-bottom: 1px solid var(--borde); }
+.salidas a { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; color: var(--texto); text-decoration: none; }
+.salidas a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+.salidas span { color: var(--texto-2); }
+.portada .pie { margin-top: 72px; }
+
+@media (max-width: 720px) {
+  .hero { min-height: 640px; }
+  .hero-titulo p { display: none; }
+  .nav { gap: 14px; font-size: 13px; }
+  .tabs.aparte { margin-left: 0; padding-left: 0; border-left: 0; }
+  .tabs button { padding: 8px 8px 6px; font-size: 13px; }
+  .scrub, .scrub input[type="range"]::-webkit-slider-thumb { height: 72px; }
+  .frase { font-size: 14px; max-width: 34ch; }
+}
+.marca-punto { border-color: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.marca-punto.oculto { visibility: hidden; }
+.portada .leaflet-top.leaflet-left { margin: 66px 0 0 clamp(16px, 3vw, 40px); }
+.portada .leaflet-top.leaflet-left .leaflet-control { margin: 0; }
+.portada .leaflet-control-attribution { background: none; padding: 0; }
+.frase { max-width: 54ch; }
+@media (max-width: 720px) {
+  .mandos-pie .campo-fecha, #sel-vel { display: none; }
+  .mandos-pie { margin-top: 12px; }
+  .scrub { margin-bottom: 4px; }
+}

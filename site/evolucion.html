@@ -2,77 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cómo ha cambiado el aire de Madrid · mapa animado 2001-hoy</title>
-  <meta name="description" content="Mapa animado de la calidad del aire en Madrid: NO2, PM10, PM2.5 y ozono por estación, mes a mes desde 2001 y día a día durante el último año.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M6 12h14a3 3 0 1 0-3-3M6 18h18a3 3 0 1 1-3 3M6 24h10' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <title>El aire de Madrid</title>
+  <meta http-equiv="refresh" content="0; url=./">
+  <link rel="canonical" href="./">
 </head>
-<body>
-<header class="cabecera">
-  <div class="contenedor cabecera-fila">
-    <div>
-      <h1>El aire de Madrid con el tiempo</h1>
-      <p class="sub">Una mancha de color sobre el mapa: verde donde el aire está limpio, rojo donde está cargado. Pulsa ▶ y míralo moverse.</p>
-    </div>
-    <div class="cabecera-datos">
-      <a class="enlace-repo" href="./">← Estado del aire ahora</a>
-      <a class="enlace-repo" href="analisis.html">Análisis de 25 años →</a>
-      <a class="enlace-repo" href="https://github.com/Metrex29/aire-madrid">Código en GitHub ↗</a>
-    </div>
-  </div>
-</header>
-
-<main class="contenedor">
-  <section aria-labelledby="t-evo">
-    <div class="titulo-fila">
-      <h2 id="t-evo">Mapa por fecha</h2>
-      <div class="filtros">
-        <div class="segmentado" id="sel-cont" role="group" aria-label="Contaminante"></div>
-        <div class="segmentado" id="sel-modo" role="group" aria-label="Escala de tiempo"></div>
-      </div>
-    </div>
-
-    <div class="reproductor">
-      <button type="button" class="btn-play" id="play" aria-label="Reproducir">▶</button>
-      <div class="fecha-grande" id="fecha-grande" aria-live="polite"></div>
-      <label class="campo-fecha">Ir a <input type="month" id="ir-fecha"></label>
-      <div class="segmentado" id="sel-vel" role="group" aria-label="Velocidad"></div>
-      <div class="segmentado" id="sel-vista" role="group" aria-label="Vista del mapa"></div>
-    </div>
-    <input type="range" id="deslizador" min="0" max="0" value="0" aria-label="Fecha">
-
-    <div id="kpis-evo" class="kpis" style="margin-top:14px"></div>
-
-    <div class="mapa-grid" style="margin-top:14px">
-      <div id="mapa" role="region" aria-label="Mapa de las estaciones de medición de Madrid"></div>
-      <ul class="lista-estaciones" id="lista-evo" aria-label="Estaciones ordenadas por valor"></ul>
-    </div>
-    <div class="leyenda-bandas" id="leyenda-evo"></div>
-    <p class="nota" id="nota-evo" style="margin-top:10px"></p>
-
-    <h3>Media de las estaciones con dato</h3>
-    <div class="grafico" id="g-evo"></div>
-    <details class="tabla-datos"><summary>Ver los datos en tabla</summary><div id="t-evo-datos"></div></details>
-  </section>
-
-  <section class="panel-pipeline" aria-labelledby="t-como">
-    <h2 id="t-como">Cómo leerlo</h2>
-    <p class="nota">El humo no es una medición: es un reparto suave de los valores de las 24 estaciones por el mapa, y se difumina a unos 5 km de la estación más cercana. Para ver el valor exacto de cada estación, cambia a la vista Estaciones. Cada color es la media de la estación en el mes (o en el día, según la escala). Los cortes están pensados para que el rojo signifique estar por encima del límite europeo de media anual, y el verde estar por debajo de la guía de la OMS de 2021. La media mensual se calcula solo si hay al menos 20 días con 18 horas válidas.</p>
-    <p class="nota">Los límites son de media anual, así que un día en rojo no incumple nada por sí solo: sirve para comparar días entre sí. En la escala diaria hay más ruido porque el tiempo atmosférico cambia de un día a otro.</p>
-    <p class="nota">Las estaciones pasaron de 12 a 24 en 2010, y las partículas finas (PM2.5) se miden en muy pocas hasta casi 2010. Si una estación aparece con un guion, ese mes no tiene datos suficientes.</p>
-    <p class="nota">Código: <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/evolucion.py">evolucion.py</a> (datos) y <a href="https://github.com/Metrex29/aire-madrid/blob/main/site/evolucion.js">evolucion.js</a> (mapa).</p>
-  </section>
-</main>
-
-<footer class="pie">
-  <div class="contenedor">
-    <p>Datos: <a href="https://datos.madrid.es/">Portal de datos abiertos del Ayuntamiento de Madrid</a>, calidad del aire, datos horarios desde 2001.</p>
-    <p>Límites de la UE (media anual): NO₂ 40, PM10 40, PM2.5 25 µg/m³. Guías de la OMS de 2021: NO₂ 10, PM10 15, PM2.5 5 µg/m³.</p>
-  </div>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="evolucion.js"></script>
-</body>
+<body><p>El mapa animado ahora es la <a href="./">página principal</a>.</p></body>
 </html>
