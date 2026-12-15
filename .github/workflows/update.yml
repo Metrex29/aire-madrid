@@ -1,0 +1,66 @@
+name: Actualizar datos y desplegar
+
+on:
+  schedule:
+    - cron: "20 * * * *" # cada hora, al minuto 20
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Una sola ejecución a la vez: cada una parte de lo que dejó la anterior
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: python -m pytest -q
+
+      # Los datos no se guardan en el repo: se recuperan de la web publicada la vez anterior
+      - name: Recuperar el estado anterior
+        run: |
+          mkdir -p site/data
+          base="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/data"
+          for f in lecturas.parquet historial.json estado.json; do
+            code=$(curl -s -o "site/data/$f" -w "%{http_code}" "$base/$f?t=$(date +%s)")
+            if [ "$code" = "404" ]; then
+              rm -f "site/data/$f"; echo "$f: todavía no existe"
+            elif [ "$code" != "200" ]; then
+              echo "No se pudo recuperar $f (HTTP $code). Se para para no perder datos."; exit 1
+            fi
+          done
+
+      - name: Pipeline
+        run: python -m aire.run
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
