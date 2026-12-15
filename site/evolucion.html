@@ -14,7 +14,7 @@
   <div class="contenedor cabecera-fila">
     <div>
       <h1>El aire de Madrid con el tiempo</h1>
-      <p class="sub">Cada círculo es una estación. Pulsa ▶ o mueve la fecha para ver cómo cambia el color.</p>
+      <p class="sub">Una mancha de color sobre el mapa: verde donde el aire está limpio, rojo donde está cargado. Pulsa ▶ y míralo moverse.</p>
     </div>
     <div class="cabecera-datos">
       <a class="enlace-repo" href="./">← Estado del aire ahora</a>
@@ -39,6 +39,7 @@
       <div class="fecha-grande" id="fecha-grande" aria-live="polite"></div>
       <label class="campo-fecha">Ir a <input type="month" id="ir-fecha"></label>
       <div class="segmentado" id="sel-vel" role="group" aria-label="Velocidad"></div>
+      <div class="segmentado" id="sel-vista" role="group" aria-label="Vista del mapa"></div>
     </div>
     <input type="range" id="deslizador" min="0" max="0" value="0" aria-label="Fecha">
 
@@ -58,7 +59,7 @@
 
   <section class="panel-pipeline" aria-labelledby="t-como">
     <h2 id="t-como">Cómo leerlo</h2>
-    <p class="nota">Cada color es la media de la estación en el mes (o en el día, según la escala). Los cortes están pensados para que el rojo signifique estar por encima del límite europeo de media anual, y el verde estar por debajo de la guía de la OMS de 2021. La media mensual se calcula solo si hay al menos 20 días con 18 horas válidas.</p>
+    <p class="nota">El humo no es una medición: es un reparto suave de los valores de las 24 estaciones por el mapa, y se difumina a unos 5 km de la estación más cercana. Para ver el valor exacto de cada estación, cambia a la vista Estaciones. Cada color es la media de la estación en el mes (o en el día, según la escala). Los cortes están pensados para que el rojo signifique estar por encima del límite europeo de media anual, y el verde estar por debajo de la guía de la OMS de 2021. La media mensual se calcula solo si hay al menos 20 días con 18 horas válidas.</p>
     <p class="nota">Los límites son de media anual, así que un día en rojo no incumple nada por sí solo: sirve para comparar días entre sí. En la escala diaria hay más ruido porque el tiempo atmosférico cambia de un día a otro.</p>
     <p class="nota">Las estaciones pasaron de 12 a 24 en 2010, y las partículas finas (PM2.5) se miden en muy pocas hasta casi 2010. Si una estación aparece con un guion, ese mes no tiene datos suficientes.</p>
     <p class="nota">Código: <a href="https://github.com/Metrex29/aire-madrid/blob/main/src/aire/evolucion.py">evolucion.py</a> (datos) y <a href="https://github.com/Metrex29/aire-madrid/blob/main/site/evolucion.js">evolucion.js</a> (mapa).</p>

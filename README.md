@@ -45,7 +45,7 @@ flowchart LR
 | ¿Se nota Madrid Central? | En Plaza del Carmen el NO₂ baja un 16 % en los 12 meses siguientes a la apertura. En el resto de estaciones, un 2 % |
 | ¿Y el confinamiento? | NO₂ un 51 % por debajo de lo normal entre el 15 de marzo y el 30 de abril de 2020. El ozono no baja |
 
-Además hay un mapa animado (`site/evolucion.html`): un círculo por estación, con deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
+Además hay un mapa animado (`site/evolucion.html`): los valores de las 24 estaciones se reparten por el mapa como una mancha de humo (interpolación por distancia inversa dibujada en un canvas sobre Leaflet), con vista alternativa de círculos por estación, deslizador de fecha, botón de reproducir, selector de contaminante y dos escalas, mes a mes desde 2001 y día a día durante el último año. Los colores van del verde (por debajo de la guía de la OMS) al rojo (por encima del límite europeo de media anual). `python -m aire.evolucion` genera sus datos (320 KB de JSON).
 
 Para comparar años hay que comparar lo mismo. Las estaciones pasaron de 12 a 24 en 2010, así que cada comparación usa solo las que midieron todos los años del periodo, con al menos 250 días de datos al año. Un día cuenta con 18 horas válidas.
 

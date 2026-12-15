@@ -2,7 +2,8 @@
   const COLORES = ["#2fb36b", "#a3cf3c", "#f0e641", "#f47230", "#d7263d"];
   const TINTA = ["#111", "#111", "#111", "#111", "#fff"];
   const NOMBRE = { NO2: "NO₂", PM10: "PM10", "PM2.5": "PM2.5", O3: "O₃" };
-  const VELOCIDAD = { lento: 400, normal: 160, rapido: 60 };
+  // unidades de tiempo (meses o días) que avanza cada segundo
+  const VELOCIDAD = { mensual: { lento: 4, normal: 10, rapido: 30 }, diario: { lento: 20, normal: 50, rapido: 120 } };
   const $ = (s) => document.querySelector(s);
   const n0 = (v) => (v == null ? "–" : Number(v).toLocaleString("es-ES", { maximumFractionDigits: 0 }));
   const n1 = (v) => (v == null ? "–" : Number(v).toLocaleString("es-ES", { maximumFractionDigits: 1 }));
@@ -10,8 +11,8 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const NS = "http://www.w3.org/2000/svg";
 
-  let D, mapa, marcas = {}, temporizador = null, grafico = null;
-  const estado = { cont: "NO2", modo: "mensual", i: 0, vel: "normal" };
+  let D, mapa, marcas = {}, animacion = null, grafico = null, humo = null;
+  const estado = { cont: "NO2", modo: "mensual", i: 0, p: 0, vel: "normal", vista: "humo" };
 
   const claves = () => (estado.modo === "mensual" ? D.meses : D.dias);
   const serie = (id) => D.contaminantes[estado.cont][estado.modo][String(id)];
@@ -26,8 +27,17 @@
 
   function marca(v) {
     const k = clase(v);
+    if (estado.vista === "humo") {
+      return k == null ? '<span class="marca marca-punto sin" aria-label="sin dato"></span>'
+        : `<span class="marca marca-punto" style="background:${COLORES[k]}" aria-label="${n0(v)} µg/m³"></span>`;
+    }
     if (k == null) return '<span class="marca marca-mapa sin" aria-label="sin dato">–</span>';
     return `<span class="marca marca-mapa" style="background:${COLORES[k]};color:${TINTA[k]}">${n0(v)}</span>`;
+  }
+
+  function marcaNumero(v) {
+    const k = clase(v);
+    return k == null ? '<span class="marca sin">–</span>' : `<span class="marca" style="background:${COLORES[k]};color:${TINTA[k]}">${n0(v)}</span>`;
   }
 
   function etiquetaFecha(clave) {
@@ -64,11 +74,96 @@
     });
   }
 
+  /* ---------- humo: valores de las estaciones repartidos por el mapa ---------- */
+  function hex(c) { return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); }
+  const RGB = COLORES.map(hex);
+
+  function rampa(v) {
+    const c = cortes();
+    const paradas = [c[0] / 2, (c[0] + c[1]) / 2, (c[1] + c[2]) / 2, (c[2] + c[3]) / 2, c[3] * 1.1];
+    if (v <= paradas[0]) return RGB[0];
+    for (let k = 1; k < paradas.length; k++) {
+      if (v <= paradas[k]) {
+        const t = (v - paradas[k - 1]) / (paradas[k] - paradas[k - 1]);
+        return RGB[k - 1].map((a, j) => a + (RGB[k][j] - a) * t);
+      }
+    }
+    return RGB[4];
+  }
+
+  function valorEn(e, p) {
+    const s = serie(e.id), a = s[Math.floor(p)], b = s[Math.min(Math.ceil(p), s.length - 1)];
+    if (a == null) return b;
+    if (b == null) return a;
+    return a + (b - a) * (p - Math.floor(p));
+  }
+
+  function crearHumo() {
+    const panel = mapa.createPane("humo");
+    panel.style.zIndex = 350;
+    panel.style.pointerEvents = "none";
+    const lienzo = document.createElement("canvas");
+    lienzo.className = "humo";
+    panel.appendChild(lienzo);
+    humo = { lienzo, chico: document.createElement("canvas"), pendiente: false };
+    const pedir = () => { if (!humo.pendiente) { humo.pendiente = true; requestAnimationFrame(() => { humo.pendiente = false; dibujarHumo(); }); } };
+    mapa.on("move zoom resize moveend zoomend", pedir);
+  }
+
+  function dibujarHumo() {
+    if (!humo) return;
+    const { lienzo, chico } = humo;
+    lienzo.style.display = estado.vista === "humo" ? "block" : "none";
+    if (estado.vista !== "humo") return;
+    const tam = mapa.getSize(), f = 8;
+    L.DomUtil.setPosition(lienzo, mapa.containerPointToLayerPoint([0, 0]));
+    lienzo.width = tam.x; lienzo.height = tam.y;
+    const w = Math.ceil(tam.x / f), h = Math.ceil(tam.y / f);
+    chico.width = w; chico.height = h;
+
+    const mpp = (40075016.686 * Math.cos((40.42 * Math.PI) / 180)) / (256 * Math.pow(2, mapa.getZoom()));
+    const alcance = 5000 / mpp; // a partir de unos 5 km de la estación más cercana el humo se disipa
+    const suave = (900 / mpp) ** 2;
+    const pts = [];
+    D.estaciones.forEach((e) => {
+      const v = valorEn(e, estado.p);
+      if (v == null) return;
+      const q = mapa.latLngToContainerPoint([e.lat, e.lon]);
+      pts.push({ x: q.x, y: q.y, v });
+    });
+    const ctx = chico.getContext("2d");
+    const img = ctx.createImageData(w, h);
+    if (pts.length) {
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const x = i * f + f / 2, y = j * f + f / 2;
+          let num = 0, den = 0, dmin = Infinity;
+          for (const p of pts) {
+            const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+            const wt = 1 / (d2 + suave);
+            num += wt * p.v; den += wt;
+            if (d2 < dmin) dmin = d2;
+          }
+          const [r, g, b] = rampa(num / den);
+          const alfa = Math.exp(-dmin / (alcance * alcance)) * 0.72;
+          const o = (j * w + i) * 4;
+          img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = alfa * 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const c2 = lienzo.getContext("2d");
+    c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = "high";
+    c2.drawImage(chico, 0, 0, tam.x, tam.y);
+  }
+
   /* ---------- un fotograma ---------- */
   function pintar() {
     const i = estado.i;
     const valores = D.estaciones.map((e) => ({ e, v: serie(e.id)[i] }));
-    valores.forEach(({ e, v }) => marcas[e.id].setIcon(L.divIcon({ className: "", html: marca(v), iconSize: [30, 30], iconAnchor: [15, 15] })));
+    const tamano = estado.vista === "humo" ? 16 : 30;
+    valores.forEach(({ e, v }) => marcas[e.id].setIcon(L.divIcon({ className: "", html: marca(v), iconSize: [tamano, tamano], iconAnchor: [tamano / 2, tamano / 2] })));
+    dibujarHumo();
 
     $("#fecha-grande").textContent = etiquetaFecha(claves()[i]);
     $("#deslizador").value = i;
@@ -90,7 +185,7 @@
 
     $("#lista-evo").innerHTML = con
       .sort((a, b) => b.v - a.v)
-      .map(({ e, v }) => `<li tabindex="0" data-c="${e.id}">${marca(v).replace("marca-mapa", "")}
+      .map(({ e, v }) => `<li tabindex="0" data-c="${e.id}">${marcaNumero(v)}
         <span class="nombre"><b>${esc(e.nombre)}</b><span>${esc(e.tipo)}</span></span>
         <span class="valor">${n1(v)} µg/m³</span></li>`).join("") || '<li class="vacio">Ninguna estación tiene datos en esta fecha.</li>';
     document.querySelectorAll("#lista-evo li[data-c]").forEach((li) => {
@@ -200,22 +295,34 @@
   }
 
   /* ---------- reproducción ---------- */
-  function ir(i) { estado.i = Math.max(0, Math.min(claves().length - 1, i)); pintar(); }
+  function ir(i) {
+    estado.i = Math.max(0, Math.min(claves().length - 1, i));
+    estado.p = estado.i;
+    pintar();
+  }
   function parar() {
-    if (temporizador) clearInterval(temporizador);
-    temporizador = null;
+    if (animacion) cancelAnimationFrame(animacion);
+    animacion = null;
     const b = $("#play"); b.textContent = "▶"; b.setAttribute("aria-label", "Reproducir");
   }
   function reproducir() {
-    if (temporizador) return parar();
-    if (estado.i >= claves().length - 1) ir(0);
+    if (animacion) return parar();
+    const ultimo = claves().length - 1;
+    if (estado.p >= ultimo) ir(0);
     const b = $("#play"); b.textContent = "❚❚"; b.setAttribute("aria-label", "Pausar");
-    temporizador = setInterval(() => {
-      if (estado.i >= claves().length - 1) return parar();
-      ir(estado.i + 1);
-    }, VELOCIDAD[estado.vel]);
+    let antes = performance.now();
+    const paso = (ahora) => {
+      const dt = Math.min((ahora - antes) / 1000, 0.1);
+      antes = ahora;
+      estado.p = Math.min(ultimo, estado.p + dt * VELOCIDAD[estado.modo][estado.vel]);
+      const i = Math.round(estado.p);
+      if (i !== estado.i) { estado.i = i; pintar(); } else dibujarHumo(); // el humo se mueve en cada fotograma, lo demás solo al cambiar de mes o día
+      if (estado.p >= ultimo) return parar();
+      animacion = requestAnimationFrame(paso);
+    };
+    animacion = requestAnimationFrame(paso);
   }
-  function reiniciarVelocidad() { if (temporizador) { parar(); reproducir(); } }
+  function reiniciarVelocidad() { if (animacion) { parar(); reproducir(); } }
 
   function cambiarEscala() {
     parar();
@@ -224,6 +331,7 @@
     campo.min = claves()[0]; campo.max = claves()[claves().length - 1];
     $("#deslizador").max = claves().length - 1;
     estado.i = estado.modo === "mensual" ? 0 : claves().length - 1;
+    estado.p = estado.i;
     $("#nota-evo").textContent = estado.modo === "mensual"
       ? "Escala mensual: media del mes de cada estación, de enero de 2001 al último mes publicado por el Ayuntamiento."
       : "Escala diaria: media del día de cada estación durante el último año con datos validados.";
@@ -240,6 +348,7 @@
   function iniciar() {
     segmentado($("#sel-cont"), Object.entries(NOMBRE), "cont", cambiarContaminante);
     segmentado($("#sel-modo"), [["mensual", "Por meses · 2001-hoy"], ["diario", "Por días · último año"]], "modo", cambiarEscala);
+    segmentado($("#sel-vista"), [["humo", "Humo"], ["estaciones", "Estaciones"]], "vista", () => pintar());
     segmentado($("#sel-vel"), [["lento", "Lento"], ["normal", "Normal"], ["rapido", "Rápido"]], "vel", reiniciarVelocidad);
     $("#play").addEventListener("click", reproducir);
     $("#deslizador").addEventListener("input", (ev) => { parar(); ir(Number(ev.target.value)); });
@@ -255,6 +364,7 @@
       if (w && w !== ancho) { ancho = w; dibujarGrafico(); moverCursor(); }
     }).observe($("#g-evo"));
     crearMapa();
+    crearHumo();
     cambiarEscala();
   }
 
